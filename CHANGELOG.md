@@ -1,5 +1,12 @@
 # 更新记录
 
+## v0.2.0 — 2026-12-23
+
+- 新增「精确坐标恢复」：存档时记录玩家像素坐标到 AnimalWellSaveAnywhere.pos，
+  读档进入同一房间后把玩家放回保存时的精确位置（原版只存房间坐标；默认出生点只是房间内固定瓦片位）。
+- 实现：读档进入游戏瞬间（game_state 0->4）写 player_position=记录值 + player_state=18 持续 600ms，
+  再 player_state=0（MAXWELL mouse_warp 同款做法）。
+
 ## v0.1.0 — 2026-12-23
 
 - 首个版本：Animal Well 随时存档 Mod。

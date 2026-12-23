@@ -45,7 +45,9 @@ src/<ModName>/                  Mod 源码（C++11，一个模块一对 .cpp/.h�
   PatternScanner.cpp / .h       字节特征扫描（?? 通配）
   GameAddresses.cpp / .h        save_game / slots 全局地址解析 + 字段偏移常量
   SaveService.cpp / .h          随时存档业务（写 save_position + 调 save_game）
-  HotkeyPoller.cpp / .h         热键边沿检测（GetAsyncKeyState）
+  SavedPoint.cpp / .h           精确坐标记录文件 AnimalWellSaveAnywhere.pos（二进制 AWSP v1）
+  ExactPositionRestorer.cpp / .h 读档后恢复保存时精确坐标（player_state=18 burst）
+  HotkeyPoller.cpp / .h         热键边沿检测（GetAsyncKeyState）+ 每圈轮询读档恢复
   Config.cpp / .h               读取 AnimalWellSaveAnywhere.ini
   Log.cpp / .h                  写 AnimalWellSaveAnywhere.log
   XInputProxy.cpp / .h          xinput9_1_0.dll 代理导出（XInputGetState / XInputSetState）
@@ -77,6 +79,7 @@ share/Mod修改内容说明.md        功能说明与更新记录（手动维护
 | `app + 0x93670 + 0x20` | S32Vec2 | 玩家当前房间 |
 | `app + 0x75480` | int32 | 保存状态 0/1/2 |
 | `app + 0x754CC` | int32 | game_state：1=主菜单，4=游戏中；**只有 ==4 才能调 save_game**（主菜单 player 数据是空的，会把 save_position 写坏导致读档黑屏） |
+| `app + 0x93670` | Player | +0=player_position FVec2(float x,y)，+8=velocity，+0x5D=player_state（18=可改坐标的传送态），+0x20=player_room，+0x98=respawn_room，+0xA0=respawn_position(8px瓦片) |
 
 ### 代码约定（补充）
 

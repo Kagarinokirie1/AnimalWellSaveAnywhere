@@ -1,6 +1,8 @@
 #include "HotkeyPoller.h"
 #include "Config.h"
 #include "SaveService.h"
+#include "GameAddresses.h"
+#include "ExactPositionRestorer.h"
 #include "Log.h"
 
 #include <windows.h>
@@ -20,6 +22,11 @@ void RunHotkeyLoop() {
     DWORD lastTick = 0;
     for (;;) {
         Sleep(15);
+        // 每圈都检查是否进入了游戏（读档完成）→ 按记录恢复精确坐标。
+        if (g_addrs.slotsGlobal) {
+            uintptr_t app = *(uintptr_t*)g_addrs.slotsGlobal;
+            if (app) PollExactPositionRestore(app);
+        }
         if (!g_config.enabled || g_config.hotkeyVk == 0) { wasDown = false; continue; }
         SHORT st = GetAsyncKeyState(g_config.hotkeyVk);
         bool down = (st & 0x8000) != 0;

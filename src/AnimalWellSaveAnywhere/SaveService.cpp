@@ -2,6 +2,7 @@
 #include "GameAddresses.h"
 #include "Config.h"
 #include "Log.h"
+#include "ExactPositionRestorer.h"
 
 #include <windows.h>
 
@@ -31,6 +32,9 @@ static bool SaveNowImpl() {
 
     uintptr_t slotPtr = app + AppOffsets::SlotArray + (uintptr_t)AppOffsets::SlotSize * slot;
     S32Vec2 room = *(S32Vec2*)(app + AppOffsets::Player + AppOffsets::PlayerRoom);
+
+    // 原版存档只存房间坐标；同时把精确坐标记到 AnimalWellSaveAnywhere.pos，读档后恢复位置用。
+    CaptureSavedPointForSave(app);
 
     if (g_config.setSpawnToCurrentRoom) {
         *(S32Vec2*)(slotPtr + AppOffsets::SavePosition) = room;

@@ -26,3 +26,4 @@ src/**/obj/
 .tmp_*/
 *.log
 AnimalWellSaveAnywhere.ini
+AnimalWellSaveAnywhere.pos

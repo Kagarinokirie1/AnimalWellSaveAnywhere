@@ -20,8 +20,9 @@ enum : uintptr_t {
     SlotArray    = 0x418,   // Slot[3] 起始
     SlotSize     = 0x27010, // 单个 Slot 的大小
     SavePosition = 0x1D4,   // S32Vec2  slot 内：save_data.save_position
-    Player       = 0x93670, // Player 数据起点
+    Player       = 0x93670, // Player 数据起点（player_pos 在 +0，FVec2 两个 float）
     PlayerRoom   = 0x20,    // S32Vec2  player 内：玩家当前房间坐标
+    PlayerState  = 0x5D,    // uint8    player 内：玩家状态（18=可被直接改坐标的传送态）
     SaveState    = 0x75480, // int32   存档状态：0 空闲 / 1 保存中 / 2 完成
     GameState    = 0x754CC   // int32   游戏状态：1=主菜单；4=游戏中（switch 有 1..5 五个分支）
 };
