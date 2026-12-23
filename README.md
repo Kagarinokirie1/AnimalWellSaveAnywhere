@@ -69,6 +69,11 @@ pwsh -File scripts/build.ps1
 把 `player+0x00` 的 player_position 写回并用 `player_state=18` 持续 600ms 后再置 0，恢复保存时的精确位置。
 详见 [docs/存档系统分析.md](docs/存档系统分析.md) 与 [docs/反编译代码索引文档.md](docs/反编译代码索引文档.md)。
 
+## 附加：AnimalWellWarpAnywhere（原版 M 地图双击传送）
+
+同仓库另有从 MAXWELL 提取的「原版地图双击传送」小工具：按 M 打开原版地图 → 左键双击房间 → 传送。
+用法与实现见 docs/小地图双击传送.md。源码 src/AnimalWellWarpAnywhere/，构建 scripts/build_warp.ps1。
+
 ## 文件
 
 - `src/AnimalWellSaveAnywhere/` — Mod 源码（C++11，多文件分模块）
