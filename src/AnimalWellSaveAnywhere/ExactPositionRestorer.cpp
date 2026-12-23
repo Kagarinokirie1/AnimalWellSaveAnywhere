@@ -6,13 +6,13 @@
 #include <windows.h>
 #include <cmath>
 
-static int   g_lastGameState = -1;
-static bool  g_pendingRestore = false;
-static DWORD g_enterGameTick = 0;
+static int g_lastGameState = -1;
 
 // 读档时的「恢复精确位置」：把 player_position(app+0x93670) 写成记录值。
-// 直接用 WriteProcessMemory 之外，还必须把 player_state(player+0x5D)=18 并持续写入，
-// 这是同版本 MAXWELL 的「鼠标传送」用的同一招（见 docs/存档系统分析.md §7）。
+// 只写 player_position 会被游戏的读档落地动画/每帧逻辑写回，必须同时持续把
+// player_state(player+0x5D)=18（同版本 MAXWELL 的「鼠标传送」同款做法，见 docs/存档系统分析.md §7）。
+// 从 game_state 变成 4 的瞬间立刻开始写，持续 1500ms（覆盖读档落地动画约 0.72s）；
+// 开始时立刻生效 —— 玩家不会再看到默认出生点（v0.2.1）。
 static void TryRestore(uintptr_t app) {
     SavedPoint rec;
     if (!LoadSavedPoint(&rec)) return;
@@ -37,7 +37,7 @@ static void TryRestore(uintptr_t app) {
             *px, *(px + 1), rec.x, rec.y);
 
     DWORD start = GetTickCount();
-    while (GetTickCount() - start < 600) {
+    while (GetTickCount() - start < 1500) {
         *(float*)(player) = rec.x;
         *(float*)(player + 4) = rec.y;
         *(float*)(player + 8) = 0.0f;
@@ -46,7 +46,7 @@ static void TryRestore(uintptr_t app) {
         Sleep(1);
     }
     start = GetTickCount();
-    while (GetTickCount() - start < 250) {
+    while (GetTickCount() - start < 300) {
         *(uint8_t*)(player + AppOffsets::PlayerState) = 0;
         Sleep(1);
     }
@@ -71,23 +71,11 @@ void CaptureSavedPointForSave(uintptr_t app) {
 
 void PollExactPositionRestore(uintptr_t app) {
     int gs = *(int*)(app + AppOffsets::GameState);
-    DWORD now = GetTickCount();
-
     if (gs == 4 && g_lastGameState != 4) {
-        // 刚进入游戏：此时还在读档的落地动画里（pos 可能是 (7,0.13)），不能马上写。
-        g_pendingRestore = true;
-        g_enterGameTick = now;
-    }
-    if (gs == 4 && g_pendingRestore && (DWORD)(now - g_enterGameTick) >= 1200) {
-        g_pendingRestore = false;
+        // 进入游戏的第一时间就开写（不再等 1200ms）：持续把 pos 按记录值钉住 + state18。
         TryRestore(app);
     }
-    if (gs != 4) g_pendingRestore = false;  // 回菜单/其它界面后，下一次进游戏可再次尝试
     g_lastGameState = gs;
 }
 
-void ResetExactPositionRestorer() {
-    g_lastGameState = -1;
-    g_pendingRestore = false;
-    g_enterGameTick = 0;
-}
+void ResetExactPositionRestorer() { g_lastGameState = -1; }
