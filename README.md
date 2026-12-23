@@ -26,7 +26,7 @@
 1. 关掉游戏。
 2. 把 `dist\xinput9_1_0.dll` 复制到游戏根目录（`Animal Well.exe` 同目录）。
 3. 从 Steam 正常启动游戏。游戏会加载这个同名 DLL（它代理了 XInput 的两个导出并转发给系统原版）。
-4. 游戏根目录出现 `AnimalWellSaveAnywhere.log`，里面有一行 `AnimalWellSaveAnywhere v0.2.2 已加载` 即成功。
+4. 游戏根目录出现 `AnimalWellSaveAnywhere.log`，里面有一行 `AnimalWellSaveAnywhere v0.2.3 已加载` 即成功。
 
 > 卸载：删除游戏根目录的 `xinput9_1_0.dll` 即可。
 

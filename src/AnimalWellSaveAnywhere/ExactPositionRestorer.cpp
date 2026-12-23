@@ -40,19 +40,31 @@ static void TryRestore(uintptr_t app) {
     LogLine("[精确] 读档后玩家在 (%.2f, %.2f)，恢复到保存时坐标 (%.2f, %.2f)",
             *px, *(px + 1), rec.x, rec.y);
 
-    DWORD start = GetTickCount();
-    while (GetTickCount() - start < 600) {
-        *(float*)(player) = rec.x;
-        *(float*)(player + 4) = rec.y;
-        *(float*)(player + 8) = 0.0f;
-        *(float*)(player + 12) = 0.0f;
-        *(uint8_t*)(player + AppOffsets::PlayerState) = 18;
-        Sleep(1);
-    }
-    start = GetTickCount();
-    while (GetTickCount() - start < 250) {
-        *(uint8_t*)(player + AppOffsets::PlayerState) = 0;
-        Sleep(1);
+    // v0.2.3：恢复后偶尔会被游戏自己回落到默认出生点（(7,104) state=0，没飞）。没到位就重试，最多 3 轮。
+    for (int attempt = 0; attempt < 3; ++attempt) {
+        DWORD start = GetTickCount();
+        while (GetTickCount() - start < 600) {
+            *(float*)(player) = rec.x;
+            *(float*)(player + 4) = rec.y;
+            *(float*)(player + 8) = 0.0f;
+            *(float*)(player + 12) = 0.0f;
+            *(uint8_t*)(player + AppOffsets::PlayerState) = 18;
+            Sleep(1);
+        }
+        // v0.2.3：游戏 func 322(0x140060a00) 用「玩家块影子模板」(0x142CD83F0) 做比对，存的是 ~player 块。
+        // 我们把 state 写成 18 后影子变成 ~18=0xED，此时单写 state=0 会被它写回 18（偶发「人物飞/穿墙」）。
+        // 先把影子的 state 字节同步成 0xFF(=~0)，再写 state=0 游戏就会接受（state 3 下落 → 0）。
+        *(uint8_t*)(AppOffsets::PlayerBlockShadow + AppOffsets::PlayerState) = 0xFF;
+        start = GetTickCount();
+        while (GetTickCount() - start < 250) {
+            *(uint8_t*)(player + AppOffsets::PlayerState) = 0;
+            Sleep(1);
+        }
+
+        if (fabs(*(float*)(player) - rec.x) < 0.01f && fabs(*(float*)(player + 4) - rec.y) < 0.01f) break;
+        if (*(uint8_t*)(player + AppOffsets::PlayerState) != 0) break;
+        LogLine("[精确] 第 %d 次未到位 (%.2f, %.2f)，重试", attempt + 1, *(float*)(player), *(float*)(player + 4));
+        Sleep(200);
     }
 
     LogLine("[精确] 恢复完成，当前坐标 (%.2f, %.2f) 状态=%d",
