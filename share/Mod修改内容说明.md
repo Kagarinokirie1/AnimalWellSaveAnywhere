@@ -2,7 +2,7 @@
 
 ## 当前包含的 Mod
 
-### AnimalWellSaveAnywhere（随时存档） v0.2.3
+### AnimalWellSaveAnywhere（随时存档） v0.2.4
 
 《ANIMAL WELL》随时存档 Mod。原版只能在电话处存档，装好后按 F5 即可随时存档。
 
@@ -22,6 +22,7 @@
 
 ### 2026-12-23
 
+- v0.2.4：彻底去掉 state18 脉冲（不再有半秒无重力穿墙飞行）—— 改为同步「玩家块影子模板」的 pos/vel 字节后直接写 player_position。
 - v0.2.3：修复 player_state=18 残留（穿墙+无重力飞行）—— 同步 func 322 的玩家块影子模板 0x142CD83F0 后再写 state=0；并加重试。
 - v0.2.2：修复 v0.2.1 读档后人物走得快（player_state 偶发留在 18）；改为等落地动画结束(800ms)再恢复。
 - v0.2.1：修复读档后先看到约 1 秒默认位置才跳到存档位置；改为 game_state 变 4 的瞬间立刻写
