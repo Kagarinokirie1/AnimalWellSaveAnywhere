@@ -2,7 +2,7 @@
 
 ## 当前包含的 Mod
 
-### AnimalWellSaveAnywhere（随时存档） v0.2.1
+### AnimalWellSaveAnywhere（随时存档） v0.2.2
 
 《ANIMAL WELL》随时存档 Mod。原版只能在电话处存档，装好后按 F5 即可随时存档。
 
@@ -22,6 +22,7 @@
 
 ### 2026-12-23
 
+- v0.2.2：修复 v0.2.1 读档后人物走得快（player_state 偶发留在 18）；改为等落地动画结束(800ms)再恢复。
 - v0.2.1：修复读档后先看到约 1 秒默认位置才跳到存档位置；改为 game_state 变 4 的瞬间立刻写
   player_position + player_state=18（1500ms 覆盖落地动画）。
 - v0.2.0：新增「精确坐标恢复」——读档后恢复到随时存档时的精确位置（此前只恢复房间、默认出生点）。

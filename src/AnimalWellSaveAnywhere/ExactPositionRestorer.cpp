@@ -7,12 +7,16 @@
 #include <cmath>
 
 static int g_lastGameState = -1;
+static bool g_pendingRestore = false;   // 已进入游戏，等读档落地动画结束再恢复
+static DWORD g_enterGameTick = 0;       // 变成 game_state==4 的时刻
 
 // 读档时的「恢复精确位置」：把 player_position(app+0x93670) 写成记录值。
 // 只写 player_position 会被游戏的读档落地动画/每帧逻辑写回，必须同时持续把
 // player_state(player+0x5D)=18（同版本 MAXWELL 的「鼠标传送」同款做法，见 docs/存档系统分析.md §7）。
-// 从 game_state 变成 4 的瞬间立刻开始写，持续 1500ms（覆盖读档落地动画约 0.72s）；
-// 开始时立刻生效 —— 玩家不会再看到默认出生点（v0.2.1）。
+//
+// v0.2.2：v0.2.1 在 game_state 刚变 4 的瞬间就压 player_state=18 持续 1500ms，
+// 会打断读档落地动画的 state 3 -> 0 状态机（偶发 state 留在 18 → 人物变快）。
+// 现在等落地动画走完（>=800ms 且 state 回到 0）后再做 600ms 的 18 脉冲 + 250ms 写 0。
 static void TryRestore(uintptr_t app) {
     SavedPoint rec;
     if (!LoadSavedPoint(&rec)) return;
@@ -37,7 +41,7 @@ static void TryRestore(uintptr_t app) {
             *px, *(px + 1), rec.x, rec.y);
 
     DWORD start = GetTickCount();
-    while (GetTickCount() - start < 1500) {
+    while (GetTickCount() - start < 600) {
         *(float*)(player) = rec.x;
         *(float*)(player + 4) = rec.y;
         *(float*)(player + 8) = 0.0f;
@@ -46,7 +50,7 @@ static void TryRestore(uintptr_t app) {
         Sleep(1);
     }
     start = GetTickCount();
-    while (GetTickCount() - start < 300) {
+    while (GetTickCount() - start < 250) {
         *(uint8_t*)(player + AppOffsets::PlayerState) = 0;
         Sleep(1);
     }
@@ -71,11 +75,22 @@ void CaptureSavedPointForSave(uintptr_t app) {
 
 void PollExactPositionRestore(uintptr_t app) {
     int gs = *(int*)(app + AppOffsets::GameState);
+    uint8_t st = *(uint8_t*)(app + AppOffsets::Player + AppOffsets::PlayerState);
+    DWORD now = GetTickCount();
+
     if (gs == 4 && g_lastGameState != 4) {
-        // 进入游戏的第一时间就开写（不再等 1200ms）：持续把 pos 按记录值钉住 + state18。
+        // 刚进入游戏：还是读档落地动画（state=3 → 0，约 0.72s），先等它自然结束。
+        // 注意：动画期间 player_state 有短暂 0 的瞬间，不能用「见到 0」判断，必须等够时间。
+        g_pendingRestore = true;
+        g_enterGameTick = now;
+    }
+    if (gs == 4 && g_pendingRestore && (DWORD)(now - g_enterGameTick) >= 800 && st == 0) {
+        // 落地动画已走完（>0.72s）且状态回到 0：此时再做精确位置恢复。
+        g_pendingRestore = false;
         TryRestore(app);
     }
+    if (gs != 4) g_pendingRestore = false;
     g_lastGameState = gs;
 }
 
-void ResetExactPositionRestorer() { g_lastGameState = -1; }
+void ResetExactPositionRestorer() { g_lastGameState = -1; g_pendingRestore = false; g_enterGameTick = 0; }
