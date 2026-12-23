@@ -1,0 +1,28 @@
+# ===== 游戏本体与外部依赖（不入库） =====
+/Animal Well.exe
+/steam_api64.dll
+/winhttp.dll
+/doorstop_config.ini
+/.doorstop_version
+/BepInEx/
+/.tools/
+/Decompiled/
+
+# ===== 构建产物 =====
+/dist/
+/build/
+src/**/build/
+src/**/obj/
+*.o
+*.obj
+*.a
+*.lib
+*.exp
+*.dll
+*.pdb
+
+# ===== 临时文件与日志 =====
+.tmp_*
+.tmp_*/
+*.log
+AnimalWellSaveAnywhere.ini
