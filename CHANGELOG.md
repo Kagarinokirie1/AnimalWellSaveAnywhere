@@ -1,6 +1,13 @@
 # 更新记录
 
-## v0.2.4 — 2026-12-23
+## AnimalWellWarpAnywhere v0.1.1 — 2026-12-24
+
+- 原版 M 地图屏不显示鼠标指针（游戏把光标隐藏了，GetCursorInfo flags=0 / hCursor=NULL，ShowCursor 也无效），
+  新增自绘十字准星叠层窗口（屏幕置顶、点击穿透、色键透明），只在 player_state==8 的地图屏且游戏在前台时
+  显示并跟随光标，离开地图自动隐藏。
+- 新增 src/AnimalWellWarpAnywhere/WarpCursor.cpp/.h，WarpMain.cpp 起线程并每圈更新；版本 0.1.0 → 0.1.1。
+
+## AnimalWellSaveAnywhere v0.2.4 — 2026-12-23
 
 - 去掉 player_state=18 的 18 脉冲（用户反馈：v0.2.3 后每次读档稳定有约半秒「无碰撞+无重力飞行态」）。
 - 新方法：把「玩家块影子模板」(0x142CD83F0) 的 pos/vel 16 字节同步成 ~目标值，再写 player_position

@@ -71,7 +71,7 @@ pwsh -File scripts/build.ps1
 
 ## 附加：AnimalWellWarpAnywhere（原版 M 地图双击传送）
 
-同仓库另有从 MAXWELL 提取的「原版地图双击传送」小工具：按 M 打开原版地图 → 左键双击房间 → 传送。
+同仓库另有从 MAXWELL 提取的「原版地图双击传送」小工具：按 M 打开原版地图（地图屏会显示一个自绘十字准星光标）→ 左键双击房间 → 传送。
 用法与实现见 docs/小地图双击传送.md。源码 src/AnimalWellWarpAnywhere/，构建 scripts/build_warp.ps1。
 
 ## 文件
